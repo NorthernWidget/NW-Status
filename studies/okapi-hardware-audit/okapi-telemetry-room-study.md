@@ -97,3 +97,14 @@ Not routed: eight trials (four rotations, two channel mappings, `qfn_trials.py`)
 ![The HVQFN-32 placed, with the trunk opened](figures/okapi-bridge-proto-qfn.png)
 
 In the figure a highlighted net is drawn in its color on both layers: the brown track through U46 is `GPIO_1` on the bottom layer.
+
+### Second placement, the same day
+
+The 270-degree place left 0.85 mm beside the 8 MHz crystal's pad for the PRIME pair, and its crystal placeholder 8.7 mm from the clock pins. Project-Okapi 1755609 and then the next commit on the branch move U46 to (133.70, 107.30), also clear of all copper, at 0 degrees:
+1. Channel B's pins face east, RXB north of TXB, as `RX_SEC` is north of `TX_SEC`. The pair is laid by planned coordinates, 5 to 6 mm on the top layer, with no via and no crossing, at least 1.3 mm from the crystal's pad.
+2. The clock pins face the open area to the west, and XTAL2's place is 4.4 mm from them.
+3. DRC with the pours refilled: 0 errors, 2 dangling-track warnings (the PRIME half's open ends), 25 unconnected, parity 0.
+
+This is the evidence that the earlier routing failures were the router's: the pair it could not join in eight trials is laid in a dozen segments once each is planned. What the board itself imposes is one crossing for the PRIME pair, since the chip's two channels have the same pin order and the trunk's two halves are mirror images.
+
+The figure above is redrawn for this placement.
