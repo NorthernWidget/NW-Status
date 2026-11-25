@@ -54,4 +54,14 @@ State:
 4. A Temurin Java 25 runtime is unpacked beside it (`jre25/jdk-25.0.5.1+2-jre`, checksum verified), and the jar runs with it. The system Java stays 21.
 5. First run on the locked export of Project-Okapi's `prototype/sc16is752-qfn` board, 2026-11-25: Freerouting counted 786 items as unrouted, since it does not treat pins joined by copper pours as connected, ran a fan-out stage over 995 SMD pins, and was stopped by a 9-minute timeout in its third routing pass with no session file. It must be limited to the bridge's nets before it is useful here.
 
-Next: limit the run to the bridge's nets (`studies/okapi-hardware-audit/FRAME-2026-11-25.md` gives the three ways to try).
+6. Three ways of limiting it were then tried with `studies/okapi-hardware-audit/tools/okapi-bridge-proto/freeroute_bridge.py`, and none gave a usable result on Okapi:
+
+| Attempt | What Freerouting did |
+|---|---|
+| Every other net in a second net class, passed to `-inc` | Fanned out 914 SMD pins anyway and ended with 792 unrouted; it added copper to 27 nets that it was told to ignore |
+| Other nets' pads made netless, their tracks dropped from the export | Routed all seven chosen nets in 23 s, across copper that it could not see |
+| Other nets' pads made netless, their tracks kept as fixed | Reported 8,984 clearance violations in the board as loaded, and routed two of seven nets |
+
+The third is the correct setup, and its result says why Freerouting does not fit this board: Okapi's tracks sit at the fabricator's minimum clearance, and Freerouting's own clearance model calls that existing copper a violation. No existing track or via moved in any attempt.
+
+What routes the bridge instead is the session's own grid router on a 0.025 mm grid with the board's exact clearances (`router.py` with `order_search.py`, same directory). It has no rip-up, so the order of the connections decides the result; 22 random orders left between one and five jobs unrouted. Project-Okapi 1466d49 holds the best: 7 connections open of 25.
