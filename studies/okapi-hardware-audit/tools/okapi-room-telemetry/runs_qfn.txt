@@ -1,0 +1,27 @@
+#80    U_BRIDGE  as routed at (135.50, 106.20), 10.83 mm from target | courtyard only at (142.20, 111.70), 5.52 mm from target | SC16IS752IBS, HVQFN-32 5 x 5 mm (nw-cold-silicon MLF32-5X5 as stand-in)
+         nearest SDA_OB         copper to the place used: 11.11 mm
+         nearest SCL            copper to the place used:  8.01 mm
+         nearest 3V3_AUX        copper to the place used:  5.43 mm
+         nearest TX_EXT         copper to the place used:  4.02 mm
+         nearest RX_EXT         copper to the place used:  3.50 mm
+#80    Y_BRIDGE  as routed at (127.60, 104.30), 8.13 mm from target | courtyard only at (135.50, 110.60), 4.40 mm from target | crystal for the bridge, if it is not clocked externally (ESTIMATE of package)
+#80    C_BR1     as routed at (134.90, 109.70), 3.55 mm from target | courtyard only at (135.50, 109.70), 3.50 mm from target | bridge decoupling
+#80    C_BR2     as routed at (131.60, 106.20), 3.90 mm from target | courtyard only at (131.60, 106.20), 3.90 mm from target | crystal load capacitor
+#80    C_BR3     as routed at (134.90, 111.00), 4.84 mm from target | courtyard only at (135.50, 102.20), 4.00 mm from target | crystal load capacitor
+lines  U_EXP2    as routed at (139.60, 70.50), 13.53 mm from target | courtyard only at (139.60, 70.50), 13.53 mm from target | second MCP23018, as U41
+         nearest SDA_OB         copper to the place used: 38.87 mm
+         nearest SCL            copper to the place used: 39.21 mm
+         nearest 3V3_CORE       copper to the place used: 12.13 mm
+         nearest WD_DONE        copper to the place used: 11.28 mm
+         nearest PARTICLE_3V3   copper to the place used:  2.75 mm
+lines  C_EXP2    as routed at (136.30, 70.50), 3.30 mm from target | courtyard only at (136.30, 70.50), 3.30 mm from target | second expander decoupling
+#62    U_TR4     as routed: no place | courtyard only at (160.00, 99.10), 2.10 mm from target | TXS0104 for the module lines, as U29
+         nearest TX             copper to the place used:  3.05 mm
+         nearest RX             copper to the place used:  3.37 mm
+         nearest PARTICLE_RTS   copper to the place used:  0.20 mm
+         nearest PARTICLE_CTS   copper to the place used:  0.17 mm
+         nearest PARTICLE_GPIO  copper to the place used:  3.24 mm
+         nearest PARTICLE_3V3   copper to the place used: 10.67 mm
+         nearest 3V3_CORE       copper to the place used:  0.89 mm
+#62    U_TR2     as routed at (155.80, 99.10), 4.20 mm from target | courtyard only at (160.00, 102.30), 3.20 mm from target | TXS0102 for the fifth line (RX), as U34
+end    R_DONE    NO PLACE within 10 mm of (141.5, 82.6) | series part of the OR onto WD_DONE at U8 pin 4

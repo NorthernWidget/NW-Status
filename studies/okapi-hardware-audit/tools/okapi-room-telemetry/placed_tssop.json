@@ -1,0 +1,102 @@
+[
+ [
+  "#80",
+  "U_BRIDGE",
+  "STOCK:TSSOP-28_4.4x9.7mm_P0.65mm",
+  false,
+  139.8,
+  112.9,
+  8.12,
+  "SC16IS752IPW, TSSOP-28"
+ ],
+ [
+  "#80",
+  "Y_BRIDGE",
+  "CRYSTAL_3.2X2.5_4-SMD",
+  true,
+  136.4,
+  107.4,
+  6.47,
+  "crystal for the bridge, if it is not clocked externally (ESTIMATE of package)"
+ ],
+ [
+  "#80",
+  "C_BR1",
+  "C0402",
+  true,
+  133.9,
+  110.5,
+  6.37,
+  "bridge decoupling"
+ ],
+ [
+  "#80",
+  "C_BR2",
+  "C0402",
+  true,
+  132.6,
+  109.8,
+  7.84,
+  "crystal load capacitor"
+ ],
+ [
+  "#80",
+  "C_BR3",
+  "C0402",
+  true,
+  136.7,
+  105.2,
+  8.3,
+  "crystal load capacitor"
+ ],
+ [
+  "lines",
+  "U_EXP2",
+  "QFN24",
+  true,
+  139.6,
+  70.5,
+  13.53,
+  "second MCP23018, as U41"
+ ],
+ [
+  "lines",
+  "C_EXP2",
+  "C0402",
+  true,
+  136.3,
+  70.5,
+  3.3,
+  "second expander decoupling"
+ ],
+ [
+  "#62",
+  "U_TR4",
+  "RGY_S-PVQFN-N14",
+  false,
+  160.0,
+  99.1,
+  2.1,
+  "TXS0104 for the module lines, as U29"
+ ],
+ [
+  "#62",
+  "U_TR2",
+  "DQM_R-PX2SON-N8",
+  true,
+  155.8,
+  99.1,
+  4.2,
+  "TXS0102 for the fifth line (RX), as U34"
+ ],
+ [
+  "end",
+  "R_DONE",
+  "R0402",
+  null,
+  null,
+  null,
+  null,
+  "series part of the OR onto WD_DONE at U8 pin 4"
+ ]
+]

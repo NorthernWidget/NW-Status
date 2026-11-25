@@ -1,0 +1,102 @@
+[
+ [
+  "#80",
+  "U_BRIDGE",
+  "MLF32-5X5",
+  true,
+  135.5,
+  106.2,
+  10.83,
+  "SC16IS752IBS, HVQFN-32 5 x 5 mm (nw-cold-silicon MLF32-5X5 as stand-in)"
+ ],
+ [
+  "#80",
+  "Y_BRIDGE",
+  "CRYSTAL_3.2X2.5_4-SMD",
+  true,
+  127.6,
+  104.3,
+  8.13,
+  "crystal for the bridge, if it is not clocked externally (ESTIMATE of package)"
+ ],
+ [
+  "#80",
+  "C_BR1",
+  "C0402",
+  true,
+  134.9,
+  109.7,
+  3.55,
+  "bridge decoupling"
+ ],
+ [
+  "#80",
+  "C_BR2",
+  "C0402",
+  true,
+  131.6,
+  106.2,
+  3.9,
+  "crystal load capacitor"
+ ],
+ [
+  "#80",
+  "C_BR3",
+  "C0402",
+  true,
+  134.9,
+  111.0,
+  4.84,
+  "crystal load capacitor"
+ ],
+ [
+  "lines",
+  "U_EXP2",
+  "QFN24",
+  true,
+  139.6,
+  70.5,
+  13.53,
+  "second MCP23018, as U41"
+ ],
+ [
+  "lines",
+  "C_EXP2",
+  "C0402",
+  true,
+  136.3,
+  70.5,
+  3.3,
+  "second expander decoupling"
+ ],
+ [
+  "#62",
+  "U_TR4",
+  "RGY_S-PVQFN-N14",
+  false,
+  160.0,
+  99.1,
+  2.1,
+  "TXS0104 for the module lines, as U29"
+ ],
+ [
+  "#62",
+  "U_TR2",
+  "DQM_R-PX2SON-N8",
+  true,
+  155.8,
+  99.1,
+  4.2,
+  "TXS0102 for the fifth line (RX), as U34"
+ ],
+ [
+  "end",
+  "R_DONE",
+  "R0402",
+  null,
+  null,
+  null,
+  null,
+  "series part of the OR onto WD_DONE at U8 pin 4"
+ ]
+]
