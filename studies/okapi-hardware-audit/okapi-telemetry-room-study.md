@@ -45,10 +45,33 @@ Nearest copper of the nets each part needs:
 ## Reading
 
 1. The serial change is local. It needs no long track redone, and it lands in a corner that #17 already reroutes.
-2. The bridge fits as routed only in the HVQFN-32 package. The TSSOP-28 needs tracks moved under it.
+2. The bridge fits as routed only in the HVQFN-32 package. The TSSOP-28 needs tracks moved under it. (Superseded in part, 2026-11-25: "tracks moved" understates it. See the routing prototype below.)
 3. The second expander has two homes. Beside U10 it moves no track and needs two I2C tracks of about 39 mm. Beside U41 its I2C is 1 to 2 mm away, tracks move under it, and three or four slow lines run 20 to 32 mm to the telemetry block.
 4. The place beside U10 is at the edge of the notch that #69 fills. That adds a free 25 x 35 mm block for the expander and for anything else the telemetry block gains.
 5. Nothing fits beside U8. An added source for `WD_DONE` joins the net elsewhere along its 39.3 mm.
 6. The board has two layers, and #24 already records broken ground under the regulators. Each new crossing on the bottom layer cuts the ground further.
 
 Reproduce: in `tools/okapi-room-telemetry/`, run `python3 room_telemetry.py qfn` and `python3 room_telemetry.py tssop`. The outputs are `runs_qfn.txt` and `runs_tssop.txt`. The branch table comes from a shortest-path search along each net's track segments.
+
+## Routing prototype for the TSSOP-28, 2026-11-25
+
+Andy asked for a prototype of the reroute with the TSSOP-28. It is on Project-Okapi's branch `prototype/sc16is752-bridge` (local), with the part in NW-Cold-Silicon (`TSSOP28`, `SC16IS752IPW`). The tools are in `tools/okapi-bridge-proto/`.
+
+What is done:
+1. Schematic (2c7f011): U46 with a crystal, two load capacitors and a decoupling capacitor, and one UART pair for each sensor bus. Netlist as intended, ERC endpoints 0 and 0, seventeen sheets identical on the round trip.
+2. Board (0696b99): U46 at (139.30, 112.70), rotated 90, with its support parts placed. Each track that met a new pad is cut at the pad and the rest left in place. DRC with the pours refilled: 0 errors, 13 dangling-track warnings (the cut ends), 27 unconnected, parity 0.
+
+What is not done: the routing. A two-layer maze router written for this (`router.py`) joined 5 to 8 of the 14 nets in each of four attempts and never all of them. `route_report.json` holds the last attempt.
+
+Why, from the board:
+1. The place is on the UART and GPIO trunk. `TX_EXT`, `RX_EXT`, `GPIO_0` and `GPIO_1` leave IC1 westward along y = 110 and turn south at x = 136.2 to 137.3. A TSSOP-28's two pad rows are fences 9 mm long, and at this place both rows cross the trunk.
+2. The bottom layer under the part is full where the trunk runs: ten vertical tracks between x = 133.5 and 140.4, 0.4 to 0.5 mm apart. It is free between x = 140.7 and 144.0, which is where a crossing has to go.
+3. The bundles are spaced at 0.36 to 0.38 mm between centers, 0.16 mm gaps against a 0.127 mm rule. A track cut out of its slot fits back only in that slot.
+4. Turned the other way (rows north-south, with the trunk passing under the body) the part does not fit: XTAL1 above and S2 and U41 below leave 8.6 mm for a 10.2 mm courtyard.
+5. At 90 degrees the pins do fall well: 3 and 4 (TXA, RXA) over the PRIME arm, 23 and 24 (TXB, RXB) facing the trunk, 5 (RESET) beside `RST`, and 13 and 14 (SCL, SDA) beside the I2C tracks. The PRIME arm's two tracks arrive in the opposite order to pins 3 and 4, which costs a crossing.
+
+Reading: the earlier figure for the TSSOP-28, six nets and 33 to 38 mm of track, counted what lies under the part and not what it takes to get those nets around it. Routing it here is a re-plan of this corridor by hand, with vias in the free bottom-layer strip, and not a small local job. The HVQFN-32's place at (135.50, 106.20) is clear of all copper and beside the trunk, which makes it the easier package to route as well as to place.
+
+![The board after the cuts, before any routing](figures/okapi-bridge-proto-cut.png)
+
+In the figure a highlighted net is drawn in its color on both layers. Green and orange pads are U46's pins 3 and 4.
