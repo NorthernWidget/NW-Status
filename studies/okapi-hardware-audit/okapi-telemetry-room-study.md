@@ -75,3 +75,25 @@ Reading: the earlier figure for the TSSOP-28, six nets and 33 to 38 mm of track,
 ![The board after the cuts, before any routing](figures/okapi-bridge-proto-cut.png)
 
 In the figure a highlighted net is drawn in its color on both layers. Green and orange pads are U46's pins 3 and 4.
+
+## The HVQFN-32 placed, 2026-11-25
+
+Andy chose to try the HVQFN-32 after the Digi-Key check of the same day: SC16IS752IBS,128 19,571 in stock at $8.04, SC16IS752IPW,128 10,952 at $7.92 (read from the live pages by a fetch tool, not verbatim). The earlier $4.30 for the TSSOP-28 came from a stale search summary and is superseded: the two packages cost the same.
+
+It is on Project-Okapi's branch `prototype/sc16is752-qfn` (local), beside the TSSOP-28 branch. The symbol `SC16IS752IBS` is in NW-Cold-Silicon, on the library's existing `MLF32-5X5` footprint, which is within the data sheet's SOT617-1 outline.
+
+1. Schematic (9be93da): as the TSSOP-28's, with three VDD pins, three VSS pins and the center pad. Netlist as intended, ERC endpoints 0 and 0, seventeen sheets identical on the round trip.
+2. Board (de0191c): U46 at (135.50, 106.20), turned 270 degrees, with C64, XTAL2, C62 and C63, every one clear of all existing copper. No track meets a new pad. The UART trunk is opened at its bend (2.84 mm of `RX_EXT` and 2.98 mm of `TX_EXT` removed), the half to U29 renamed `TX_PRIME` and `RX_PRIME` and the half to U42 `TX_SEC` and `RX_SEC`. DRC with the pours refilled: 0 errors, 4 dangling-track warnings (the cut ends), 27 unconnected, parity 0.
+
+Why 270 degrees: pins 22 and 23 (TXB, RXB) are then on the south side, 0.3 mm above the trunk's horizontal run, with TXB west of RXB. On that run `RX_SEC` is the northern track and `TX_SEC` the southern, and both now end at x = 139.6, which lets RXB drop onto its track and TXB pass west of that track's end to its own, with no crossing. Pins 32 and 1 (TXA, RXA) are at the north-east corner, about 13 mm from the PRIME half by the east side.
+
+What is open for the layout:
+1. The PRIME pair needs one crossing in every rotation: the two pins sit at a corner in the opposite order to the two tracks. Swapping the channels (A to SEC, B to PRIME) moves the crossing to the other pair.
+2. XTAL2 is 8.7 mm from its pins, which is far for a crystal. The clock is open in #80.
+3. One decoupling capacitor is placed, 1.30 mm from VDD pin 13. The part has three VDD pins.
+
+Not routed: eight trials (four rotations, two channel mappings, `qfn_trials.py`) joined 2 to 4 of 7 nets each. `router.py` does not route this board reliably, and the trials say nothing about whether a hand layout succeeds.
+
+![The HVQFN-32 placed, with the trunk opened](figures/okapi-bridge-proto-qfn.png)
+
+In the figure a highlighted net is drawn in its color on both layers: the brown track through U46 is `GPIO_1` on the bottom layer.
