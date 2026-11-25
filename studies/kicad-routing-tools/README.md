@@ -58,7 +58,7 @@ State:
 
 | Attempt | What Freerouting did |
 |---|---|
-| Every other net in a second net class, passed to `-inc` | Fanned out 914 SMD pins anyway and ended with 792 unrouted; it added copper to 27 nets that it was told to ignore |
+| Every other net in a second net class, passed to `-inc` | Fanned out 914 SMD pins anyway and ended with 792 unrouted; it added copper to 31 nets that it was told to ignore |
 | Other nets' pads made netless, their tracks dropped from the export | Routed all seven chosen nets in 23 s, across copper that it could not see |
 | Other nets' pads made netless, their tracks kept as fixed | Reported 8,984 clearance violations in the board as loaded, and routed two of seven nets |
 
