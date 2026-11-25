@@ -2,6 +2,23 @@
 
 Andy's stated positions and decisions on the possible STM32 core, recorded as they are made. The design points are written from the agent reports in `sources/` and from this file. Nothing here is a decision to change the core.
 
+## Decision: stay on the ATmega1284P (Andy, 2026-11-25)
+
+Made after the lead-time figures (STM32L452RET6: 0 in stock and 52 weeks at Digi-Key and Mouser; about 30 weeks for the U5 and U3 parts checked).
+
+In Andy's words:
+- "This fact is what would continue my reliance on the 1284p. By itself, nothing else."
+- "We stay with the 1284p until there's a reliable chip that can do better with limited need to change anything."
+- "When we upgrade, we should upgrade our entire stack so that every data logger retains its interoperability and we can roll out a single unified major big number rollover upgrade release."
+- "This means that we can then even keep working on updates for that lower number for our Atmega 1284p devices while simultaneously updating our support for the new devices."
+- "This is the decision."
+
+What follows from it:
+1. Okapi v0.8.0 and Margay are designed on the ATmega1284P. The serial-port question is answered on that chip (Project-Okapi #79 and #80).
+2. A future core is chosen for every logger at once. An Okapi-first move, as the design points first recommended, is not the plan.
+3. The change of core is a major-version boundary across the logger stack. The earlier major version continues as the ATmega1284P line.
+4. The trial compile and the Nucleo bench test wait until the question is opened again.
+
 ## Licensing of the USB code (Andy, 2026-11-25)
 
 The firmware study found that the STM32duino core's USB device code is under ST's SLA0044 license, which its own notice says is not an open-source license and must not be placed under open-source terms. The Northern Widget libraries are GPL-3.0.

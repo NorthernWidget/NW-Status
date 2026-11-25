@@ -1,6 +1,11 @@
 # A possible STM32 core for Okapi and Margay: design points
 
-Use this file to decide whether to start an STM32 logger, and what to try first. No decision has been made to change the core. Okapi and Margay run on the ATmega1284P today.
+Decided (Andy, 2026-11-25): Okapi and Margay stay on the ATmega1284P. The full decision is in `positions.md`. Use this file as the record of what an STM32 core would involve when the question is opened again.
+
+1. The reason is supply. The STM32L4's lead times of about a year are sufficient by themselves.
+2. The core changes when a reliable chip does better with limited need to change anything else.
+3. Every logger changes together, in one major-version release, which keeps the loggers interoperable.
+4. The ATmega1284P line keeps receiving updates under its own major version after that release.
 
 Four agent studies of 2026-11-25 are in `sources/` (hardware, firmware, tooling, and future-proofing), each with its own citations and its own list of what it could not verify. The figures below come from those reports and were not re-checked, except where a line says "verified". Andy's positions are in `positions.md`.
 
@@ -105,7 +110,9 @@ Moving Margay later puts more at stake: the simulator's whole logger suite is bu
 3. Whether a logger may restart from reset on every wake, which would open Standby at 0.125 µA.
 4. Whether `NW_Logger` serves two cores through compile-time seams or splits by board.
 
-## Recommendation (Claude, 2026-11-25; Andy to decide)
+## Recommendation (Claude, 2026-11-25; superseded by the decision at the top)
+
+The decision keeps this recommendation's first sentence. It replaces the Okapi-first sequence below, and in "Integration with Margay" above, with one change of every logger together.
 
 Stay on the ATmega1284P for Okapi v0.8.0 and for Margay. The serial-port pressure is met by the bridge chip of #80, and the FT231X has a replacement path in #76. Treat an STM32L452 Okapi as the next generation, to begin when a need arrives that no added part meets: on-board processing of waveforms, RAM for a telemetry backlog, or a bridge-chip replacement that proves as large as a new core.
 
