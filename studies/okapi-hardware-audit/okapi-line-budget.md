@@ -79,7 +79,9 @@ Pins that carry slow signals and could move: 5 (`~{LED_EN}`, `SD_CD`, `ALIVE_LED
 | Logger watchdog DONE | Project-Okapi #35 (claims GPA2) | slow output |
 | Module powered (PARTICLE_PG) | Project-Okapi #63 (claims GPA2) | slow input |
 | Logger resets the module | Project-Okapi #26 | slow output |
-| Logger ends a telemetry session (WD_DONE) | none yet | slow output |
+| Logger ends a telemetry session (WD_DONE) | Project-Okapi #82 | slow output |
 | Bridge chip interrupt | Project-Okapi #80 (can be polled) | optional input |
 
 Four needs and one optional one wait for the single free line. All five are slow, which by the rule places them on an expander.
+
+Project-Okapi #81 (2026-11-25) proposes a second MCP23018 for them, with GPA2 left to #35. Where it fits on the board is in `okapi-telemetry-room-study.md`.
