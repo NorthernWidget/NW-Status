@@ -14,7 +14,8 @@ For each of four rotations and two channel mappings, in memory:
 Nothing is written to the project. Each trial's board goes to the out dir, and each line printed says which
 jobs failed. IC1's pads 11 and 12 are left on the trunk unless CUT_IC1 is set, which a site away from the
 trunk needs. SHARED leaves the trunk whole on channel A, both level shifters on it as they are today, and
-routes no channel B. ROTS, MAPS and WINDOW (x0,y0,x1,y1) in the environment narrow or widen a run.
+routes no channel B. S1_TO (x,y,orientation) moves switch S1 first and routes its three nets again, and
+TRUNK_CUT (x0,y0,x1,y1) opens the trunk on both layers where it does not pass under a new part. ROTS, MAPS and WINDOW (x0,y0,x1,y1) in the environment narrow or widen a run.
 KiCad's DRC on the project's own copy is the judge of a trial that is kept.
 """
 import math, os, random, sys
@@ -143,6 +144,10 @@ def clear(b, rects):
 
 def build(rot, mapping):
     b = pcbnew.LoadBoard(src)
+    if os.environ.get('S1_TO'):         # move switch S1 first: "x,y,orientation"; its old ground is then free
+        x, y, o = [float(v) for v in os.environ['S1_TO'].split(',')]
+        s1 = [f for f in b.GetFootprints() if f.GetReference() == 'S1'][0]
+        s1.SetPosition(pcbnew.VECTOR2I(IU(x), IU(y))); s1.SetOrientationDegrees(o)
     a, s = ('PRIME', 'SEC') if mapping == 'A=PRIME' else ('SEC', 'PRIME')
     pinnet = {'32': 'TX_' + a, '1': 'RX_' + a, '22': 'TX_' + s, '23': 'RX_' + s, '10': 'SCL', '11': 'SDA_OB', '2': 'RST',
               '3': 'BR_XTAL1', '4': 'BR_XTAL2', '5': '3V3_AUX', '13': '3V3_AUX', '28': '3V3_AUX', '6': '3V3_AUX',
@@ -150,17 +155,44 @@ def build(rot, mapping):
     u = add_part(b, 'U46', 'MLF32-5X5', CX, CY, rot, 'SC16IS752IBS', pinnet)
     pos = {p.GetNumber(): (MM(p.GetPosition().x), MM(p.GetPosition().y)) for p in u.Pads()}
     rects = [land(u)]
+    keep = [[float(v) for v in os.environ['TRUNK_CUT'].split(',')]] if os.environ.get('TRUNK_CUT') else []   # no part on the cut
     mid = ((pos['3'][0] + pos['4'][0]) / 2, (pos['3'][1] + pos['4'][1]) / 2)
-    x, y, r_ = find_spot(b, 'CRYSTAL_3.2X2.5_4-SMD', mid, rects)
+    x, y, r_ = find_spot(b, 'CRYSTAL_3.2X2.5_4-SMD', mid, rects + keep)
     xt = add_part(b, 'XTAL2', 'CRYSTAL_3.2X2.5_4-SMD', x, y, r_, 'open (#80)', {'1': 'BR_XTAL1', '3': 'BR_XTAL2', '2': 'GND', '4': 'GND'})
     rects.append(land(xt)); placed = {'XTAL2': (x, y, r_)}
     xp = {p.GetNumber(): (MM(p.GetPosition().x), MM(p.GetPosition().y)) for p in xt.Pads()}
     for ref, tgt, nets_ in (('C62', xp['1'], {'1': 'BR_XTAL1', '2': 'GND'}), ('C63', xp['3'], {'1': 'BR_XTAL2', '2': 'GND'}),
                             ('C64', pos['28'], {'1': '3V3_AUX', '2': 'GND'})):
-        x, y, r_ = find_spot(b, 'C0402', tgt, rects)
+        x, y, r_ = find_spot(b, 'C0402', tgt, rects + keep)
         c = add_part(b, ref, 'C0402', x, y, r_, '0.1uF' if ref == 'C64' else 'open (#80)', nets_)
         rects.append(land(c)); placed[ref] = (x, y, r_)
     gone = clear(b, rects)
+    if os.environ.get('S1_TO'):
+        s1 = [f for f in b.GetFootprints() if f.GetReference() == 'S1'][0]
+        for n, v in clear(b, [land(s1)]).items():
+            gone[n] = gone.get(n, 0.0) + v
+    if os.environ.get('TRUNK_CUT'):     # open the trunk on both layers inside "x0,y0,x1,y1"
+        c = [float(v) for v in os.environ['TRUNK_CUT'].split(',')]
+        for t in list(b.GetTracks()):
+            if t.GetNetname() in ('TX_EXT', 'RX_EXT') and t.GetClass() != 'PCB_VIA':
+                sx, sy, ex, ey = MM(t.GetStart().x), MM(t.GetStart().y), MM(t.GetEnd().x), MM(t.GetEnd().y)
+                L = math.hypot(ex - sx, ey - sy); m = max(1, int(L / 0.01)); runs = []; cur = None
+                for k in range(m + 1):
+                    x = sx + (ex - sx) * k / m; y = sy + (ey - sy) * k / m
+                    if not (c[0] <= x <= c[2] and c[1] <= y <= c[3]):
+                        cur = [(x, y), (x, y)] if cur is None else [cur[0], (x, y)]
+                    elif cur is not None:
+                        runs.append(cur); cur = None
+                if cur is not None:
+                    runs.append(cur)
+                if sum(math.hypot(q1[0] - q0[0], q1[1] - q0[1]) for q0, q1 in runs) > L - 0.02:
+                    continue
+                for q0, q1 in runs:
+                    if math.hypot(q1[0] - q0[0], q1[1] - q0[1]) > 0.15:
+                        n_ = pcbnew.PCB_TRACK(b)
+                        n_.SetStart(pcbnew.VECTOR2I(IU(q0[0]), IU(q0[1]))); n_.SetEnd(pcbnew.VECTOR2I(IU(q1[0]), IU(q1[1])))
+                        n_.SetWidth(t.GetWidth()); n_.SetLayer(t.GetLayer()); n_.SetNet(t.GetNet()); b.Add(n_)
+                b.RemoveNative(t)
     if os.environ.get('CUT_IC1'):       # take the trunk off IC1's pads 11 and 12 (a site that does not sit on the trunk)
         ic1 = [f for f in b.GetFootprints() if f.GetReference() == 'IC1'][0]
         for p in ic1.Pads():
@@ -197,6 +229,10 @@ def build(rot, mapping):
                 if tgt:
                     pad(n).SetNet(net(b, tgt))
     moved = sorted(n for n in gone if n and n not in ('TX_EXT', 'RX_EXT') and not n.startswith('unconnected'))
+    if os.environ.get('S1_TO'):
+        r.prune(['Net-(S1-P)'])
+        if 'Net-(S1-P)' not in moved:
+            moved.append('Net-(S1-P)')
     r.drop_islands([n for n in moved if n not in POWER])
     return b, r, placed, gone, moved, split
 
@@ -226,6 +262,8 @@ for rot in [int(v) for v in os.environ.get('ROTS', '0,90,180,270').split(',')]:
             if 'SDA_OB' not in moved:
                 jobs['SDA_OB'] = ('attach', 'SDA_OB', ['U46.11'])
             jobs['RST'] = ('attach', 'RST', ['U46.2'])
+            if os.environ.get('S1_TO'):
+                jobs['V:S1.1'] = ('attach', '3V3_AUX', ['S1.1'])
             for p in ('U46.28', 'U46.13', 'U46.5', 'U46.6', 'C64.1'):
                 jobs['V:' + p] = ('attach', '3V3_AUX', [p])
             order = list(jobs); random.shuffle(order)
@@ -238,7 +276,7 @@ for rot in [int(v) for v in os.environ.get('ROTS', '0,90,180,270').split(',')]:
                     r.join(n) if kind == 'join' else r.attach(n, pads)
                 except (RuntimeError, AssertionError):
                     bad.append(j)
-            for p in ('U46.TH', 'U46.12', 'U46.21', 'U46.29', 'U46.7', 'U46.8', 'C64.2', 'XTAL2.2', 'XTAL2.4', 'C62.2', 'C63.2'):
+            for p in (('S1.3',) if os.environ.get('S1_TO') else ()) + ('U46.TH', 'U46.12', 'U46.21', 'U46.29', 'U46.7', 'U46.8', 'C64.2', 'XTAL2.2', 'XTAL2.4', 'C62.2', 'C63.2'):
                 try:
                     r.attach('GND', [p])
                 except (RuntimeError, AssertionError):
