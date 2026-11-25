@@ -38,6 +38,10 @@ def key(t):
 
 src = os.path.join(work, 'board.kicad_pcb')
 shutil.copy(board, src)
+pro = os.path.splitext(board)[0] + '.kicad_pro'      # the net class's clearance lives in the project file:
+assert os.path.exists(pro), 'no project file beside the board'   # without it KiCad exports its 0.2 mm default
+shutil.copy(pro, os.path.join(work, 'board.kicad_pro'))
+shutil.copy(pro, os.path.join(work, 'obstacle.kicad_pro'))
 real = pcbnew.LoadBoard(src)
 before = sorted(key(t) for t in real.GetTracks())
 print('recorded', len(before), 'tracks and vias')
@@ -60,6 +64,7 @@ obs_before = set(key(t) for t in b.GetTracks())
 dsn = os.path.join(work, 'board.dsn')
 assert pcbnew.ExportSpecctraDSN(b, dsn)
 text = open(dsn, encoding='utf-8').read()
+print('clearances in the DSN:', sorted(set(re.findall(r'\(clearance [^)]*\)', text))))
 print('obstacle board: %d pads made netless; DSN holds %d fixed items and %d nets' % (stripped, text.count('(type fix)'), text.count('\n    (net ')))
 
 # ---- Freerouting

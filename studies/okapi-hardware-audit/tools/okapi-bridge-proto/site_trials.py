@@ -15,6 +15,7 @@ Nothing is written to the project. Each trial's board goes to the out dir, and e
 jobs failed. IC1's pads 11 and 12 are left on the trunk unless CUT_IC1 is set, which a site away from the
 trunk needs. SHARED leaves the trunk whole on channel A, both level shifters on it as they are today, and
 routes no channel B. S1_TO (x,y,orientation) moves switch S1 first and routes its three nets again, and
+AUX_SHIFT displaces the 3V3_AUX track east of S1's old ground, PARTS fixes part places by hand, and
 TRUNK_CUT (x0,y0,x1,y1) opens the trunk on both layers where it does not pass under a new part. ROTS, MAPS and WINDOW (x0,y0,x1,y1) in the environment narrow or widen a run.
 KiCad's DRC on the project's own copy is the judge of a trial that is kept.
 """
@@ -142,12 +143,40 @@ def clear(b, rects):
     return gone
 
 
+def shift_3v3_aux(b):
+    """Displace the 3V3_AUX top track that bounds S1's old ground 1.01 mm east, with no added corner.
+
+    It ran from the via at (168.20, 111.54) down x = 166.89, jogged around S1's body pad, met S1 pin 1 and
+    went on thin to (165.40, 124.20). It now leaves the via on the same diagonal, runs straight down
+    x = 167.90 (0.195 mm from the BT1 track at x = 168.45, against a 0.127 mm rule) and meets the old
+    thin diagonal's line at (167.90, 121.70): two corners where there were seven.
+    """
+    old = [((168.20, 111.54), (166.89, 112.85)), ((166.89, 112.85), (166.89, 118.94)), ((166.89, 118.94), (167.25, 119.30)),
+           ((167.25, 119.30), (167.25, 120.37)), ((167.25, 120.37), (166.89, 120.73)), ((166.89, 120.73), (166.89, 121.64)),
+           ((166.89, 121.64), (166.89, 122.71)), ((166.89, 122.71), (165.40, 124.20))]
+    near = lambda p, q: abs(p[0] - q[0]) < 0.02 and abs(p[1] - q[1]) < 0.02
+    n = 0
+    for t in list(b.GetTracks()):
+        if t.GetNetname() == '3V3_AUX' and t.GetClass() != 'PCB_VIA' and t.GetLayer() == F:
+            s = (MM(t.GetStart().x), MM(t.GetStart().y)); e = (MM(t.GetEnd().x), MM(t.GetEnd().y))
+            if any((near(s, p) and near(e, q)) or (near(s, q) and near(e, p)) for p, q in old):
+                b.RemoveNative(t); n += 1
+    assert n == len(old), ('3V3_AUX segments found', n)
+    for p, q, w in (((168.20, 111.54), (167.90, 111.84), 0.305), ((167.90, 111.84), (167.90, 121.70), 0.305),
+                    ((167.90, 121.70), (165.40, 124.20), 0.152)):
+        k = pcbnew.PCB_TRACK(b)
+        k.SetStart(pcbnew.VECTOR2I(IU(p[0]), IU(p[1]))); k.SetEnd(pcbnew.VECTOR2I(IU(q[0]), IU(q[1])))
+        k.SetWidth(IU(w)); k.SetLayer(F); k.SetNet(b.FindNet('3V3_AUX')); b.Add(k)
+
+
 def build(rot, mapping):
     b = pcbnew.LoadBoard(src)
     if os.environ.get('S1_TO'):         # move switch S1 first: "x,y,orientation"; its old ground is then free
         x, y, o = [float(v) for v in os.environ['S1_TO'].split(',')]
         s1 = [f for f in b.GetFootprints() if f.GetReference() == 'S1'][0]
         s1.SetPosition(pcbnew.VECTOR2I(IU(x), IU(y))); s1.SetOrientationDegrees(o)
+    if os.environ.get('AUX_SHIFT'):
+        shift_3v3_aux(b)
     a, s = ('PRIME', 'SEC') if mapping == 'A=PRIME' else ('SEC', 'PRIME')
     pinnet = {'32': 'TX_' + a, '1': 'RX_' + a, '22': 'TX_' + s, '23': 'RX_' + s, '10': 'SCL', '11': 'SDA_OB', '2': 'RST',
               '3': 'BR_XTAL1', '4': 'BR_XTAL2', '5': '3V3_AUX', '13': '3V3_AUX', '28': '3V3_AUX', '6': '3V3_AUX',
@@ -157,13 +186,16 @@ def build(rot, mapping):
     rects = [land(u)]
     keep = [[float(v) for v in os.environ['TRUNK_CUT'].split(',')]] if os.environ.get('TRUNK_CUT') else []   # no part on the cut
     mid = ((pos['3'][0] + pos['4'][0]) / 2, (pos['3'][1] + pos['4'][1]) / 2)
-    x, y, r_ = find_spot(b, 'CRYSTAL_3.2X2.5_4-SMD', mid, rects + keep)
+    fixed = {}                          # PARTS="XTAL2:x,y,rot;C62:x,y,rot": places chosen by hand
+    for item in filter(None, os.environ.get('PARTS', '').split(';')):
+        fixed[item.split(':')[0]] = [float(v) for v in item.split(':')[1].split(',')]
+    x, y, r_ = fixed.get('XTAL2') or find_spot(b, 'CRYSTAL_3.2X2.5_4-SMD', mid, rects + keep)
     xt = add_part(b, 'XTAL2', 'CRYSTAL_3.2X2.5_4-SMD', x, y, r_, 'open (#80)', {'1': 'BR_XTAL1', '3': 'BR_XTAL2', '2': 'GND', '4': 'GND'})
     rects.append(land(xt)); placed = {'XTAL2': (x, y, r_)}
     xp = {p.GetNumber(): (MM(p.GetPosition().x), MM(p.GetPosition().y)) for p in xt.Pads()}
     for ref, tgt, nets_ in (('C62', xp['1'], {'1': 'BR_XTAL1', '2': 'GND'}), ('C63', xp['3'], {'1': 'BR_XTAL2', '2': 'GND'}),
-                            ('C64', pos['28'], {'1': '3V3_AUX', '2': 'GND'})):
-        x, y, r_ = find_spot(b, 'C0402', tgt, rects + keep)
+                            ('C64', pos[os.environ.get('C64_PIN', '28')], {'1': '3V3_AUX', '2': 'GND'})):
+        x, y, r_ = fixed.get(ref) or find_spot(b, 'C0402', tgt, rects + keep)
         c = add_part(b, ref, 'C0402', x, y, r_, '0.1uF' if ref == 'C64' else 'open (#80)', nets_)
         rects.append(land(c)); placed[ref] = (x, y, r_)
     gone = clear(b, rects)
