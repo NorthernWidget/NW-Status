@@ -1,0 +1,54 @@
+# KiCad routing tools for Claude: four evaluated, and Freerouting installed
+
+Use this to decide whether to install a third-party KiCad integration for routing. The answer on 2026-11-25 is no: drive Freerouting directly, with what the four taught.
+
+Four agents each read one project's source and documentation and installed or ran nothing. Their reports are in `sources/`, each with its citations and its own list of what it could not verify. The ratings below are the agents' judgments, relayed and not re-checked.
+
+## The four
+
+| Tool | Version read | Code | Layout guidance | Safety | Maintenance |
+|---|---|---|---|---|---|
+| mcp-server-kicad (ProductOfAmerica) | 0.21.1 | High | Low | Medium | Low |
+| kicad-mcp-pro (oaslananka) | 4.22.6 | Medium | Low | Medium | Medium |
+| KiCAD-MCP-Server (mixelpixx) | commit 2e0ae6c | Medium | Low | Medium | High |
+| mckicad | 2026.7.13 | Low | Low | Medium | Low |
+
+What decides it for the job at hand (route the last connections on a board whose existing tracks must not move):
+
+| Tool | Autorouter | Keeps existing tracks fixed | Routes chosen nets only | Runs DRC afterwards | Writes the board |
+|---|---|---|---|---|---|
+| mcp-server-kicad | Freerouting 2.5.0, downloaded and hash-checked | No | No | Yes, counts only | To a copy |
+| kicad-mcp-pro | Freerouting, user-supplied | No | By excluding the others | No | In place, no backup |
+| KiCAD-MCP-Server | Freerouting, user-supplied | Only for nets left out of the job | Yes | No | In place |
+| mckicad | Freerouting as a fallback | No (the option exists and is never used) | No | No | In place, with a backup |
+
+Further facts that weigh against installing:
+1. None reaches KiCad's interactive push-and-shove router. Every one that autoroutes does it through Freerouting.
+2. None ships routing guidance worth learning as a method. The skill texts are generic checklists or tool indexes.
+3. mcp-server-kicad's plugin installs a hook that blocks reading and editing `.kicad_sch` and `.kicad_pcb` files directly, which is how this workspace works. Its author put it in maintenance mode in October 2026 after measuring plain Claude Code as more accurate than the plugin (the author's own figures: 18 of 18 against 3 of 18).
+4. kicad-mcp-pro exports only through a `kicad-cli` Specctra command that KiCad 10.0.8 does not have, and requires Python 3.13.
+5. mckicad's released version, by reading, writes nothing to a KiCad 10 board and reports success.
+
+## What they taught, for driving Freerouting ourselves
+
+1. Lock every existing track and via before the Specctra export. KiCad writes a locked track as fixed, and its session import deletes every unlocked track and keeps the locked ones (KiCad source, `specctra_export.cpp` and `specctra_import.cpp`, read by two agents). Done on the Okapi prototype: 4,050 fixed items in the export.
+2. Run Freerouting with its analytics, API server and GUI off, and on one thread: its multi-threaded optimizer is reported to create clearance violations.
+3. The Specctra export carries neither the `.kicad_dru` rules nor footprint-level keepouts. Judge the result with `kicad-cli` DRC against the project's own rules.
+4. Work on a copy in a fresh directory, compare DRC violations by identity and not by count, and check that the set of existing tracks is unchanged afterwards.
+5. A session import can displace footprint texts and reset a via drill. Compare the board before and after for more than tracks.
+
+## Freerouting on this machine
+
+Installed 2026-11-25 in `~/.local/share/freerouting/`, from the project's GitHub release v2.5.0:
+
+| File | Size | SHA-256 check |
+|---|---|---|
+| `freerouting-2.5.0.jar` | 64,599,107 bytes | matches GitHub's digest for the release asset |
+| `cli/freerouting-cli` (from `freerouting-cli-2.5.0-linux-x64.tar.gz`) | 20,714,066 bytes packed | matches the release's checksum file |
+
+State:
+1. The jar needs Java 25 (class file version 69). This machine has Java 21. `openjdk-25-jre-headless` is available from apt.
+2. The self-contained command-line build runs without Java, and it failed on the Okapi board: an internal error in its routing loop (`UnsupportedFeatureError ... ComponentOutline`), after which it hung until a 9-minute timeout and wrote no session file.
+3. Its settings file, `~/.config/freerouting/freerouting.json`, was written with telemetry and analytics on. Both are now off there, with the GUI. Two `--help` runs happened before that change.
+
+Next: Java 25, then the jar on the locked export of Project-Okapi's `prototype/sc16is752-qfn` board.
