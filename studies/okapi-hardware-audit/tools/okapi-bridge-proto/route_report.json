@@ -1,0 +1,146 @@
+{
+ "lifted": {
+  "RST": [
+   3,
+   4.34,
+   1
+  ],
+  "SCL": [
+   2,
+   2.1,
+   1
+  ],
+  "GLOBAL_INT": [
+   2,
+   1.75,
+   1
+  ],
+  "RX_EXT": [
+   4,
+   10.9,
+   0
+  ],
+  "TX_EXT": [
+   4,
+   10.26,
+   0
+  ],
+  "GPIO_0": [
+   3,
+   8.44,
+   0
+  ],
+  "GPIO_1": [
+   2,
+   2.09,
+   1
+  ]
+ },
+ "renetted": {
+  "TX_PRIME": 5,
+  "removed from TX_EXT": 1,
+  "TX_SEC": 19,
+  "RX_SEC": 22,
+  "RX_PRIME": 5,
+  "removed from RX_EXT": 1,
+  "cut at IC1.11": "RX_SEC",
+  "cut at IC1.12": "TX_SEC"
+ },
+ "routed": [
+  [
+   "RX_PRIME",
+   6.86,
+   0
+  ],
+  [
+   "SDA_OB",
+   0.92,
+   0
+  ],
+  [
+   "SCL",
+   2.15,
+   0
+  ],
+  [
+   "SCL",
+   2.55,
+   1
+  ],
+  [
+   "RST",
+   5.24,
+   1
+  ],
+  [
+   "RST",
+   8.05,
+   2
+  ],
+  [
+   "TX_SEC",
+   9.39,
+   1
+  ],
+  [
+   "GND",
+   "U46.10",
+   0.6,
+   0
+  ],
+  [
+   "GND",
+   "U46.11",
+   2.33,
+   2
+  ],
+  [
+   "GND",
+   "U46.22",
+   6.86,
+   0
+  ],
+  [
+   "GND",
+   "XTAL2.2",
+   1.73,
+   0
+  ],
+  [
+   "GND",
+   "XTAL2.4",
+   2.06,
+   0
+  ],
+  [
+   "GND",
+   "C62.2",
+   2.86,
+   0
+  ],
+  [
+   "GND",
+   "C63.2",
+   2.25,
+   0
+  ],
+  [
+   "GND",
+   "C64.2",
+   3.85,
+   1
+  ]
+ ],
+ "islands_removed": 5,
+ "stubs_removed": 0,
+ "failed": [
+  "no route for TX_PRIME from piece with pads ['U46.3']",
+  "no route for RX_SEC from piece with pads ['U46.24']",
+  "no route for GLOBAL_INT from piece with pads ['U41.14']",
+  "no route for GPIO_0 from piece with pads ['IC1.13']",
+  "no route for GPIO_1 from piece with pads ['U29.3']",
+  "no route for /GPIO_Expander/BR_XTAL1 from piece with pads ['U46.6']",
+  "no route for /GPIO_Expander/BR_XTAL2 from piece with pads ['U46.7']",
+  "no route for 3V3_AUX from C64.1"
+ ]
+}
