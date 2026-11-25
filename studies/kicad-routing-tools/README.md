@@ -51,4 +51,7 @@ State:
 2. The self-contained command-line build runs without Java, and it failed on the Okapi board: an internal error in its routing loop (`UnsupportedFeatureError ... ComponentOutline`), after which it hung until a 9-minute timeout and wrote no session file.
 3. Its settings file, `~/.config/freerouting/freerouting.json`, was written with telemetry and analytics on. Both are now off there, with the GUI. Two `--help` runs happened before that change.
 
-Next: Java 25, then the jar on the locked export of Project-Okapi's `prototype/sc16is752-qfn` board.
+4. A Temurin Java 25 runtime is unpacked beside it (`jre25/jdk-25.0.5.1+2-jre`, checksum verified), and the jar runs with it. The system Java stays 21.
+5. First run on the locked export of Project-Okapi's `prototype/sc16is752-qfn` board, 2026-11-25: Freerouting counted 786 items as unrouted, since it does not treat pins joined by copper pours as connected, ran a fan-out stage over 995 SMD pins, and was stopped by a 9-minute timeout in its third routing pass with no session file. It must be limited to the bridge's nets before it is useful here.
+
+Next: limit the run to the bridge's nets (`studies/okapi-hardware-audit/FRAME-2026-11-25.md` gives the three ways to try).
