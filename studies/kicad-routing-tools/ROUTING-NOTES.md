@@ -19,6 +19,12 @@ Status of this file: the method is being built. Sections 1 and 2 are findings. S
 11. **When a sweep plateaus, stop sweeping.** Eighteen runs at 6 or 7 failures of 32 said the configuration was wrong, and more orders would not have changed it. Look at one failure closely instead.
 12. **State a cause as untested until a run tests it.** "The trunk gap is too short for four vias" was tested by a longer gap and was not the cure.
 
+13. **Keep the good** (Andy, 2026-11-26). When a net must change, remove only the part that must change. The link between Okapi's two gate inputs is drawn at 0.152 mm with two vias and a bottom hop past a 0.4 mm ball; deleting the whole net and asking a router for it back at 0.2 mm failed in every order. Keeping the link and re-laying only the lead from the switch worked at once.
+14. **Check which neighbors a part's position was serving before moving its friends.** The gates looked like they belonged with switch S1. Their outputs go to the two power switches beside them, so moving them would have traded one long line for three.
+15. **A part's holes are part of its footprint.** Scan a new position for its unplated holes against copper on both layers, not only its pads against the top.
+16. **A new track can cut a pad off from its pour.** DRC reports it as two pieces of one zone. Look for a pad inside the small piece; if there is one, give it its own track or via. If there is none, the piece is only a sliver.
+17. **Run the gate on the moves alone.** Each of the last four faults (a hole clearance, a supply via not replaced, a pruned live segment, an isolated pad) showed in the room-making stage with nothing new on the board, and each had one cause.
+
 ## 2. What works and what does not
 
 ### Works
@@ -31,6 +37,9 @@ Status of this file: the method is being built. Sections 1 and 2 are findings. S
 | Planned segments for a short, critical pair | Channel B at the first site, by coordinates, DRC clean at once |
 | Rip a zone and re-lay it | `site_trials.py` cuts top tracks at a rectangle's edge, drops what is stranded, and re-joins each net |
 | Displacing a power track along its own diagonal | `shift_3v3_aux`: 1.01 mm east, two corners where there were seven, 0.195 mm from its neighbor |
+| Room first, with a fence | `make_room.py`: a block of top-layer tracks on a net of its own fills the room while the router re-lays what the moves disturbed, then is removed. Project-Okapi 6715b14: S1 moved, 3V3_AUX displaced, DRC 0 violations and 0 unconnected with the room empty; 4,214 of 4,241 existing items unchanged |
+| Freerouting with clearances by type and a narrower track | `freeroute_bridge.py` writes `wire_via`, `via_via`, `pin_via` and `wire_pin` at 152.4 into the DSN and takes `FR_WIDTH`; Freerouting 2.5.0 accepted both |
+| Trimming a dead end back to its last join | `trim` in `make_room.py` |
 | pcbnew from Python for placement, cuts and checks | With the traps in section 4 respected |
 
 ### Does not work
@@ -45,6 +54,10 @@ Status of this file: the method is being built. Sections 1 and 2 are findings. S
 | Any site near Okapi's I2C bus by re-laying tracks alone | Three sites trialed, 8 to 16 failures of about 30 each |
 | Four third-party KiCad integrations for Claude | None keeps existing tracks fixed while routing the rest (`README.md` here) |
 | A site's "copper beneath" as its score | Ranks a site that has no escape room above one that has |
+| Freerouting on the fine link at Okapi's gates | Given the whole of Net-(S1-P) to lay at 0.1524 mm on master, it laid one of two connections (2.93 mm, 12 s) and left the one to U11's ball open in all ten passes. One run at default costs; other settings not tried, result not yet put through DRC |
+| `prune` in `router.py` after a re-lay | It removes a whole segment whose end is free, including the part a new track joined in its middle; FAULT_SEC lost U41 that way |
+| Stitching a pour by comparing outlines across zones | A script written for it treated other zones' outlines as islands and added three vias that were not needed; removed, script not kept |
+| Fencing the room down to the next parts | U11 and U14 can only be reached from the north; with the fence against them S1's line had no way in. 1.2 mm was left |
 
 ### Known gaps in the Freerouting hand-off
 
@@ -76,7 +89,7 @@ Rules of delegation:
 4. A long run goes to the background with its log in a file, and the coordinator reads the log before deciding anything.
 5. What a run was given (board commit, nets, rules, seed, window) is printed at the top of its log, so a result can be reproduced.
 
-Not yet built: the room-sizing step as code; the DSN clearance types; one driver that runs stages 3 to 8 from a job file. Not yet proven: that stages 3 to 8 complete the bridge at the S1-swap site.
+Stage 3 passed its gate on 2026-11-26 (Project-Okapi 6715b14, branch `prototype/sc16is752-s1-swap`). The DSN clearance types are built. Not yet built: the room-sizing step as code; one driver that runs stages 3 to 8 from a job file. Not yet proven: that stages 4 to 8 complete the bridge in the room.
 
 ## 4. Traps in the tools
 
