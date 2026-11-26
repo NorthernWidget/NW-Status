@@ -64,6 +64,14 @@ obs_before = set(key(t) for t in b.GetTracks())
 dsn = os.path.join(work, 'board.dsn')
 assert pcbnew.ExportSpecctraDSN(b, dsn)
 text = open(dsn, encoding='utf-8').read()
+# The export carries one clearance per class. The board's 6 mil rules around vias and through-hole pads
+# (Okapi.kicad_dru) are written here by Specctra clearance type, and FR_WIDTH (um) narrows the track for fine work.
+extra = ''.join('\n      (clearance 152.4 (type %s))' % k for k in ('wire_via', 'via_via', 'pin_via', 'wire_pin'))
+text, n_rules = re.subn(r'(\(clearance 127\))', r'\1' + extra, text)
+if os.environ.get('FR_WIDTH'):
+    text = text.replace('(width 200)', '(width %s)' % os.environ['FR_WIDTH'])
+open(dsn, 'w', encoding='utf-8').write(text)
+print('6 mil clearance types written into %d rule blocks; track width %s um' % (n_rules, os.environ.get('FR_WIDTH', '200')))
 print('clearances in the DSN:', sorted(set(re.findall(r'\(clearance [^)]*\)', text))))
 print('obstacle board: %d pads made netless; DSN holds %d fixed items and %d nets' % (stripped, text.count('(type fix)'), text.count('\n    (net ')))
 
