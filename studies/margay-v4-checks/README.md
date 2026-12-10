@@ -27,7 +27,7 @@ A fault here would make a bad v4 board, or a board that fails in the field, if n
 7. **VREF reaches PA3 directly** (verified: U13, J3.6, U1.34), so the clamp alone lets about 30 V for tens of ns onto a 3.8 V pin; a 1 kOhm at U1.34 is proposed. (3b)
 8. **#40 as written leaves the deselected I2C segment without pull-ups.** (3b)
 9. **#53's "100 uF" on 3V3_AUX would break the TPS7A05's 22 uF output limit**; the room study's 0.1 + 4.7 uF stays inside. (3b)
-10. **Library gaps before layout:** no symbol for the LM66100, TPD4E1U06, TVS0500 or TS5A23157 (verified); the TVS0500's centre pad must be a GND pin; no courtyard on any new footprint (verified) and on most existing ones; the 100 uF 1206 has no ceramic land (Okapi's C43 is on `C1206_TANT`, verified). (1a, 1b)
+10. **Library gaps before layout:** no symbol for the LM66100, TPD4E1U06, TVS0500 or TS5A23157 (verified); the TVS0500's center pad must be a GND pin; no courtyard on any new footprint (verified) and on most existing ones; the 100 uF 1206 has no ceramic land (Okapi's C43 is on `C1206_TANT`, verified). (1a, 1b)
 11. **The board lags the schematic in three places, all Andy's v3.1 layout:** C15 on an 0805 land for an 0603 part (verified), C5 on VUSB (#67), WD_WAKE unrouted (#61). (1a)
 12. **J2 and J3 name Phoenix MPNs with On Shore's maker and Digi-Key numbers** (verified), and the 1.1 mm hole fits Phoenix only. (5, 1a, 3b)
 13. **The Vs output at 500 mA fails from a 3.8-4.0 V pack** through 0.75 ohm of pack resistance, handover or not. (2)
