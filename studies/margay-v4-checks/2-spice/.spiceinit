@@ -1,0 +1,3 @@
+* ngspice start-up for this study: read TI's PSpice models in PSpice-compatible mode
+set ngbehavior=psa
+set num_threads=4

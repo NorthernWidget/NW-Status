@@ -1,0 +1,29 @@
+* c3_enable_pdnone_c0.05u
+.include /home/awickert/Dropbox/NorthernWidget/github/NW-Status/studies/margay-v4-checks/2-spice/zx_ngspice.lib
+.include /tmp/claude-1000/-home-awickert-Dropbox-NorthernWidget-github/cf0342fa-36e3-4818-be1e-2b4b31cc1756/scratchpad/v4-checks/models/lm66100/LM66100_PSPICE_TRANS/LM66100_TRANS.lib
+.include /tmp/claude-1000/-home-awickert-Dropbox-NorthernWidget-github/cf0342fa-36e3-4818-be1e-2b4b31cc1756/scratchpad/v4-checks/models/tps7a0533/TPS7A0533P_TRANS_patched.lib
+.include /tmp/claude-1000/-home-awickert-Dropbox-NorthernWidget-github/cf0342fa-36e3-4818-be1e-2b4b31cc1756/scratchpad/v4-checks/models/tps22917/TPS22917_TRANS_patched.lib
+
+VSYS vsys 0 4.5
+* PC6 drive level: 3.3 V until 1 ms, 0 V until 20 ms, 3.3 V until 40 ms, then released (Hi-Z) at 40 ms
+VDRV drv 0 PWL(0 3.3 1m 3.3 1.0001m 0 20m 0 20.0001m 3.3)
+VREL rel 0 PWL(0 1 40m 1 40.0001m 0)
+SREL drv pc6 rel 0 SWREL
+.model SWREL SW(VT=0.5 VH=0.1 RON=25 ROFF=1e12)
+REN pc6 en 10k
+CEN en 0 0.05u
+
+XU7 en 0 vsys v3aux pad TPS7A0533P_TRANS
+C15 v3aux 0 4.8u
+RAUX v3aux 0 154
+
+.options reltol=1e-3 itl4=100
+.tran 1u 400m 0 20u
+.control
+set wr_singlescale
+set wr_vecnames
+run
+
+wrdata /home/awickert/Dropbox/NorthernWidget/github/NW-Status/studies/margay-v4-checks/2-spice/out/c3_enable_pdnone_c0.05u.dat v(en) v(v3aux) v(pc6)
+.endc
+.end

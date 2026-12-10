@@ -1,0 +1,7 @@
+* ZX for ngspice. TI's LM66100 model calls PSpice's library part ZX (not in TI's file):
+* an impedance between nodes 4 and 5 equal to the control voltage V(1,2) times the
+* reference impedance on node 3. Both TI instances use a 1-ohm reference (R_R1, R_R41),
+* so here Z(4,5) = V(1,2) * 1 ohm; node 3 is left on its 1-ohm resistor and unused.
+.subckt ZX 1 2 3 4 5
+B1 4 5 I = V(4,5)/max(V(1,2),1u)
+.ends ZX

@@ -1,0 +1,5 @@
+vbat=4.2, load=210 mA, von_mV=-150, voff_mV=35, rbat_x_i_mV=157.5, st_A_edges=231, cycling_ms=7.237, vsys_min=3.603, t_below_floor_us=0, i_into_battery_max_mA=0, final_on=USB
+vbat=4.2, load=210 mA, von_mV=-80, voff_mV=0, rbat_x_i_mV=157.5, st_A_edges=299, cycling_ms=7.297, vsys_min=3.554, t_below_floor_us=0, i_into_battery_max_mA=0, final_on=USB
+vbat=4.2, load=30 mA, von_mV=-80, voff_mV=0, rbat_x_i_mV=22.5, st_A_edges=1, cycling_ms=0, vsys_min=4.16, t_below_floor_us=0, i_into_battery_max_mA=0, final_on=USB
+vbat=4.2, load=210 mA, von_mV=-250, voff_mV=80, rbat_x_i_mV=157.5, st_A_edges=1, cycling_ms=0, vsys_min=3.915, t_below_floor_us=0, i_into_battery_max_mA=0, final_on=USB
+vbat=3.8, load=210 mA, von_mV=-80, voff_mV=0, rbat_x_i_mV=157.5, st_A_edges=289, cycling_ms=7.322, vsys_min=3.16, t_below_floor_us=7366, i_into_battery_max_mA=0, final_on=USB

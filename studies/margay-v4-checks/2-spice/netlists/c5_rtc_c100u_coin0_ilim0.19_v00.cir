@@ -1,0 +1,32 @@
+* c5_rtc_c100u_coin0_ilim0.19_v00
+.include /home/awickert/Dropbox/NorthernWidget/github/NW-Status/studies/margay-v4-checks/2-spice/zx_ngspice.lib
+.include /tmp/claude-1000/-home-awickert-Dropbox-NorthernWidget-github/cf0342fa-36e3-4818-be1e-2b4b31cc1756/scratchpad/v4-checks/models/lm66100/LM66100_PSPICE_TRANS/LM66100_TRANS.lib
+.include /tmp/claude-1000/-home-awickert-Dropbox-NorthernWidget-github/cf0342fa-36e3-4818-be1e-2b4b31cc1756/scratchpad/v4-checks/models/tps7a0533/TPS7A0533P_TRANS_patched.lib
+.include /tmp/claude-1000/-home-awickert-Dropbox-NorthernWidget-github/cf0342fa-36e3-4818-be1e-2b4b31cc1756/scratchpad/v4-checks/models/tps22917/TPS22917_TRANS_patched.lib
+
+.model BAT43WS D(IS=7.9u N=2.31 RS=1.98 CJO=10p BV=30)  * fitted to DS30100 Rev.15 maxima: 0.33 V at 2 mA, 0.45 V at 15 mA, 1.0 V at 200 mA
+* VSYS steps to 4.5 V at T0 (case 2 shows it rises in about 0.2 ms; a step is the harder case for U6)
+VSYS vsys 0 PWL(0 0 0.0001 0 0.00015000000000000001 4.5)
+BU6 vsys v3v3 I = max(0, min(0.19, min(V(vsys, v3v3) / 10.5, (3.3 - V(v3v3)) / 0.01)))
+C14 v3v3 0 1u
+C4 v3v3 0 0.1u
+RCORE v3v3 0 384
+VID4 v3v3 d4a 0
+D4 d4a vrtc BAT43WS
+CRTC vrtc 0 100u
+C19 vrtc 0 0.1u
+* DS3231M on VBAT: 3 uA (IBATT, 19-5312) as a resistor at 3 V, PROPOSAL
+RCLK vrtc 0 1Meg
+
+.ic v(vrtc)=0 v(v3v3)=0
+
+.options reltol=1e-3 itl4=100
+.tran 1u 20m 0 5u
+.control
+set wr_singlescale
+set wr_vecnames
+run
+
+wrdata /home/awickert/Dropbox/NorthernWidget/github/NW-Status/studies/margay-v4-checks/2-spice/out/c5_rtc_c100u_coin0_ilim0.19_v00.dat v(v3v3) v(vrtc) i(vid4) v(vsys)
+.endc
+.end

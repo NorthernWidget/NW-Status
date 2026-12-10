@@ -1,0 +1,24 @@
+* c0b_beh_ton_1.8
+.include /home/awickert/Dropbox/NorthernWidget/github/NW-Status/studies/margay-v4-checks/2-spice/zx_ngspice.lib
+.include /tmp/claude-1000/-home-awickert-Dropbox-NorthernWidget-github/cf0342fa-36e3-4818-be1e-2b4b31cc1756/scratchpad/v4-checks/models/lm66100/LM66100_PSPICE_TRANS/LM66100_TRANS.lib
+.include /tmp/claude-1000/-home-awickert-Dropbox-NorthernWidget-github/cf0342fa-36e3-4818-be1e-2b4b31cc1756/scratchpad/v4-checks/models/tps7a0533/TPS7A0533P_TRANS_patched.lib
+.include /tmp/claude-1000/-home-awickert-Dropbox-NorthernWidget-github/cf0342fa-36e3-4818-be1e-2b4b31cc1756/scratchpad/v4-checks/models/tps22917/TPS22917_TRANS_patched.lib
+
+.include /home/awickert/Dropbox/NorthernWidget/github/NW-Status/studies/margay-v4-checks/2-spice/lm66100_beh.lib
+VIN in 0 1.8
+VCE ce 0 PWL(0 2.8 100u 2.8 100.01u 0 300u 0 300.01u 2.8)
+XU ce 0 in nc out st LM66100_BEH
+RL out 0 1k
+CL out 0 100n
+RST st in 10k
+
+.options reltol=1e-3 itl4=100
+.tran 0.02u 500u
+.control
+set wr_singlescale
+set wr_vecnames
+run
+
+wrdata /home/awickert/Dropbox/NorthernWidget/github/NW-Status/studies/margay-v4-checks/2-spice/out/c0b_beh_ton_1.8.dat v(out) v(st)
+.endc
+.end

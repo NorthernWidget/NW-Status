@@ -1,0 +1,38 @@
+* LM66100 behavioral model for ngspice, written from SLVSEZ8A (March 2019, revised June 2019), typical values, 25 C.
+* Same pins as TI's LM66100_TRANS: CE GND IN N_C OUT ST.
+* Written because TI's macro-model, under ngspice, stops converging at some handovers (see the report).
+* Datasheet values used:
+*   6.3  VIN 1.5-5.5 V: the part is enabled only above 1.5 V (smooth window 1.4-1.5 V)
+*   6.5  VON (VCE - VIN) -150 mV typ: turns on below it; VOFF +35 mV typ: turns off above it
+*   6.5  RON at 200 mA: 141 / 91 / 79 mohm at VIN 1.8 / 3.6 / 5 V (interpolated)
+*   6.5  VFWD body diode 0.5 V typ at 10 mA
+*   6.5  ST low (VOL 0.1 V at 1 mA, taken as 100 ohm) when disabled; tST 1 us
+*   6.6  tON 90 / 40 / 27 us at VIN 1.8 / 3.6 / 5 V; tOFF 2 us
+*   8.3.2 no reverse-current blocking unless CE is tied to OUT (it is not in #66): the channel conducts both ways
+* Not modeled: quiescent and leakage currents, temperature.
+* Internal state nodes use small RCs (100 ns) so the solver sees continuous quantities; a PROPOSAL of this study.
+.subckt LM66100_BEH CE GND IN N_C OUT ST params: von=-0.150 voff=0.035
+* von, voff: typical by default; the datasheet's limits are von -250..-80 mV, voff 0..80 mV
+* enable window on VIN (0 below 1.4 V, 1 above 1.5 V)
+Bpor por GND V = min(1, max(0, (V(IN,GND) - 1.4) / 0.1))
+* comparator with hysteresis: state c (1 = on). Target: on if VCE-VIN < -150 mV, off if > +35 mV, else hold.
+Bct ct GND V = (V(CE,IN) < {von}) ? 1 : ((V(CE,IN) > {voff}) ? 0 : (V(c,GND) > 0.5 ? 1 : 0))
+Rc ct c 100
+Cc c GND 1n
+* gate: charges toward on with tON (crossing 0.5 after tON: tau = tON/ln2), discharges with tOFF = 2 us
+Bton ton GND V = (V(IN,GND) < 3.6) ? 90u + (V(IN,GND) - 1.8) * (40u - 90u) / 1.8 : 40u + (V(IN,GND) - 3.6) * (27u - 40u) / 1.4
+Bg GND g I = (V(c,GND) * V(por,GND) > 0.5) ? (1 - V(g,GND)) / (max(V(ton,GND), 20u) / 0.6931) * 1n : -V(g,GND) / (2u / 0.6931) * 1n
+Cg g GND 1n
+* channel: conductance ramps on as the gate crosses 0.45-0.55, both directions
+Bron ron GND V = (V(IN,GND) < 3.6) ? 0.141 + (V(IN,GND) - 1.8) * (0.091 - 0.141) / 1.8 : 0.091 + (V(IN,GND) - 3.6) * (0.079 - 0.091) / 1.4
+Bch IN OUT I = V(IN,OUT) / max(V(ron,GND), 0.05) * min(1, max(0, (V(g,GND) - 0.45) / 0.1))
+* body diode IN -> OUT: 0.5 V at 10 mA (IS = 10 mA / exp(0.5 / 25.9 mV), N = 1), RS 0.05 ohm
+Dbody IN OUT DBODY66
+.model DBODY66 D(IS=4.2e-11 N=1 RS=0.05)
+* ST: open drain, low when not enabled (comparator off or VIN below 1.5 V), 1 us delay (tST)
+Bst st0 GND V = 1 - V(c,GND) * V(por,GND)
+Rst st0 stf 1k
+Cst stf GND 1.443n
+Bsto ST GND I = V(ST,GND) / 100 * min(1, max(0, (V(stf,GND) - 0.45) / 0.1))
+Rnc N_C GND 1G
+.ends LM66100_BEH

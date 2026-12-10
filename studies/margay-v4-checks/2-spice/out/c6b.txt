@@ -1,0 +1,23 @@
+Traceback (most recent call last):
+  File "/home/awickert/Dropbox/NorthernWidget/github/NW-Status/studies/margay-v4-checks/2-spice/c6_risks.py", line 11, in run_safe
+    return spice.run(name + '_u7ti', m.build(p), *a, **k), 'ti'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/awickert/Dropbox/NorthernWidget/github/NW-Status/studies/margay-v4-checks/2-spice/spice.py", line 40, in run
+    raise RuntimeError('ngspice failed for %s, see %s' % (name, log))
+RuntimeError: ngspice failed for c6b_attach_nobat_ct100n_200u_u7ti, see /home/awickert/Dropbox/NorthernWidget/github/NW-Status/studies/margay-v4-checks/2-spice/out/c6b_attach_nobat_ct100n_200u_u7ti.log
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/awickert/Dropbox/NorthernWidget/github/NW-Status/studies/margay-v4-checks/2-spice/c6_risks.py", line 86, in <module>
+    r, d = attach_nobat(ct, csys); rows.append(r); print(fmt(r), flush=True)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/awickert/Dropbox/NorthernWidget/github/NW-Status/studies/margay-v4-checks/2-spice/c6_risks.py", line 40, in attach_nobat
+    d, u7 = run_safe(f'c6b_attach_nobat_ct{ct}_{csys}', p, f'1u {tend} 0 {max(1e-6, tend/20000)}',
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/awickert/Dropbox/NorthernWidget/github/NW-Status/studies/margay-v4-checks/2-spice/c6_risks.py", line 14, in run_safe
+    return spice.run(name + '_u7beh', m.build(q), *a, **k), 'beh'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/awickert/Dropbox/NorthernWidget/github/NW-Status/studies/margay-v4-checks/2-spice/spice.py", line 40, in run
+    raise RuntimeError('ngspice failed for %s, see %s' % (name, log))
+RuntimeError: ngspice failed for c6b_attach_nobat_ct100n_200u_u7beh, see /home/awickert/Dropbox/NorthernWidget/github/NW-Status/studies/margay-v4-checks/2-spice/out/c6b_attach_nobat_ct100n_200u_u7beh.log

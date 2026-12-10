@@ -1,0 +1,75 @@
+* c4_coldstart_4.8_r0.25_l1p_70u_u7ti_lmbeh
+.include /home/awickert/Dropbox/NorthernWidget/github/NW-Status/studies/margay-v4-checks/2-spice/zx_ngspice.lib
+.include /tmp/claude-1000/-home-awickert-Dropbox-NorthernWidget-github/cf0342fa-36e3-4818-be1e-2b4b31cc1756/scratchpad/v4-checks/models/lm66100/LM66100_PSPICE_TRANS/LM66100_TRANS.lib
+.include /tmp/claude-1000/-home-awickert-Dropbox-NorthernWidget-github/cf0342fa-36e3-4818-be1e-2b4b31cc1756/scratchpad/v4-checks/models/tps7a0533/TPS7A0533P_TRANS_patched.lib
+.include /tmp/claude-1000/-home-awickert-Dropbox-NorthernWidget-github/cf0342fa-36e3-4818-be1e-2b4b31cc1756/scratchpad/v4-checks/models/tps22917/TPS22917_TRANS_patched.lib
+.model BAT43WS D(IS=7.9u N=2.31 RS=1.98 CJO=10p BV=30)  * fitted to DS30100 Rev.15 maxima: 0.33 V at 2 mA, 0.45 V at 15 mA, 1.0 V at 200 mA
+
+* TPS22917 behavioral (TI's model, run under ngspice, missed the datasheet's turn-on by 4-7x; see report).
+* SLVSDW8B, VIN = 5 V: tON = 4 us/pF * CT, tR = 1.8 us/pF * CT, SRON = 2300 (mV/us)*pF / CT,
+* RON 80 mohm typ (25 C), VIH(ON) 1 V min. Model: after ON and VIN exceed 1 V, wait (tON - tR), then let the
+* output follow a ramp at SRON through RON. Bidirectional when on (RCB acts only above IRCB = 0.5 A typ,
+* which no case here reaches; the reverse current is reported instead).
+.subckt TPS22917_BEH in out on params: ct=100n ron=0.08 ten=-1
+* ten: the time ON and VIN rise above 1 V (set by the caller for each scenario; -1 = on long before t = 0)
+Ben en 0 V = (V(on) > 1.0 && V(in) > 1.0) ? 1 : 0
+Bramp r 0 V = max(0, 2.3e-6/{ct} * (time - {ten} - 2.2e-6*{ct}/1e-12))
+* forward-only while ramping, with a 1 mV soft corner (sqrt form) in place of max(x,0) for convergence
+Bsw in out I = (V(en) > 0.5) ? ((V(r) >= V(in)) ? V(in,out)/{ron} : (min(V(in), V(r)) - V(out) + sqrt((min(V(in), V(r)) - V(out))^2 + 1e-6))/(2*{ron})) : 0
+.ends TPS22917_BEH
+
+VUSBSRC usbsrc 0 5.0
+VUSBCTL usbctl 0 PWL(0 0 1 0)
+SUSB usbsrc vusb usbctl 0 SWUSB
+.model SWUSB SW(VT=0.5 VH=0.1 RON=0.5 ROFF=1e9)
+C6 vusb 0 2.7u
+C5 vusb 0 0.1u
+R21 vusb 0 10k
+RFTDI vusb 0 625
+XUSS vusb vusb_ss vusb TPS22917_BEH params: ct=100n ten=-1
+CUSS vusb_ss 0 1n
+VIUSB vusb_ss vusb_ssa 0
+VBATOC batoc 0 4.8
+RBAT batoc batl 0.25
+LBAT batl batr 1p
+VBATCTL batctl 0 PWL(0 0 0.0001 0 0.00010000100000000001 1)
+SBAT batr batsw batctl 0 SWBAT
+.model SWBAT SW(VT=0.5 VH=0.1 RON=1m ROFF=1e9)
+VIBAT batsw vbatp 0
+C12 vbatp 0 1u
+RBLB vbatp 0 10Meg
+RBLS vsys 0 10Meg
+RBLU vusb_ss 0 10Meg
+.include /home/awickert/Dropbox/NorthernWidget/github/NW-Status/studies/margay-v4-checks/2-spice/lm66100_beh.lib
+XUA cea 0 vusb_ssa nca vsys sta LM66100_BEH
+RCEA cea vbatp 10k
+RPU sta vusb_ss 10k
+RCEB ceb sta 10k
+VIUB vbatp vbub 0
+XUB ceb 0 vbub ncb vsys stb LM66100_BEH
+RSTB stb 0 1G
+Rnca nca 0 1G
+Rncb ncb 0 1G
+CSYS vsys csys_esr 70u
+RSYS csys_esr 0 5m
+BCORE vsys 0 I = 0.0086 * min(1, max(V(vsys), 0) / 2)
+BVS vsys 0 I = 0.0 * min(1, max(V(vsys), 0) / 2)
+XU7 en7 0 vsys v3aux pad7 TPS7A0533P_TRANS
+C15 v3aux 0 4.7u
+C16 v3aux 0 0.1u
+RAUX v3aux 0 154.20560747663552
+VPC6 pc6 0 PWL(0 0 1 0)
+REN pc6 en7 10k
+CEN en7 0 0.1u
+RPD en7 0 100k
+.ic v(vsys)=0 v(vbatp)=0 v(v3aux)=0
+.options reltol=1e-3 itl4=100
+.tran 0.05u 1.5m 0 0.2u
+.control
+set wr_singlescale
+set wr_vecnames
+run
+
+wrdata /home/awickert/Dropbox/NorthernWidget/github/NW-Status/studies/margay-v4-checks/2-spice/out/c4_coldstart_4.8_r0.25_l1p_70u_u7ti_lmbeh.dat v(vsys) v(vbatp) i(vibat) i(viub) v(ceb) v(v3aux)
+.endc
+.end

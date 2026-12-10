@@ -1,0 +1,6 @@
+vbat_oc=4.95, vusb_src=4.9, load=210 mA, u7=ti, st_A_transitions=0, final_source=battery, vsys_last25ms_min=4.776, vsys_last25ms_max=4.776, i_usb_end_mA=4.224e-06, i_bat_end_mA=209.1
+vbat_oc=4.95, vusb_src=4.9, load=30 mA, u7=ti, st_A_transitions=0, final_source=battery, vsys_last25ms_min=4.925, vsys_last25ms_max=4.925, i_usb_end_mA=-2.861e-08, i_bat_end_mA=30.03
+vbat_oc=4.95, vusb_src=4.75, load=210 mA, u7=ti, st_A_transitions=0, final_source=battery, vsys_last25ms_min=4.776, vsys_last25ms_max=4.776, i_usb_end_mA=-2.906e-08, i_bat_end_mA=209.1
+vbat_oc=4.8, vusb_src=4.9, load=210 mA, u7=ti, st_A_transitions=1342, final_source=battery, vsys_last25ms_min=4.224, vsys_last25ms_max=4.244, i_usb_end_mA=155.8, i_bat_end_mA=43.91
+vbat_oc=5.4, vusb_src=5, load=210 mA, u7=ti, st_A_transitions=0, final_source=battery, vsys_last25ms_min=5.227, vsys_last25ms_max=5.227, i_usb_end_mA=-4.215e-08, i_bat_end_mA=209.2
+vbat_oc=4.95, vusb_src=5, load=210 mA, u7=ti, st_A_transitions=1307, final_source=USB, vsys_last25ms_min=4.344, vsys_last25ms_max=4.365, i_usb_end_mA=131.4, i_bat_end_mA=67.42

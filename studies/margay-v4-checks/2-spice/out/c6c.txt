@@ -1,0 +1,5 @@
+load=30 mA, csys=70u, aux_on=True, u7=ti, vsys_start=4.475, fall_90_10_ms=27.05, fall_to_uvlo_1p3V_ms=9.851, max_ven_minus_vin_mV=0.002187
+load=30 mA, csys=200u, aux_on=True, u7=ti, vsys_start=4.453, fall_90_10_ms=75.36, fall_to_uvlo_1p3V_ms=26.77, max_ven_minus_vin_mV=-4.236
+load=210 mA, csys=70u, aux_on=True, u7=ti, vsys_start=4.439, fall_90_10_ms=20.85, fall_to_uvlo_1p3V_ms=3.074, max_ven_minus_vin_mV=538
+load=710 mA, csys=70u, aux_on=True, u7=ti, vsys_start=4.019, fall_90_10_ms=0.6392, fall_to_uvlo_1p3V_ms=0.3573, max_ven_minus_vin_mV=1216
+load=30 mA, csys=70u, aux_on=False, u7=ti, vsys_start=4.493, fall_90_10_ms=43.08, fall_to_uvlo_1p3V_ms=28.28, max_ven_minus_vin_mV=-0.04215

@@ -1,0 +1,22 @@
+* c0_tps7a05_dropout
+.include /home/awickert/Dropbox/NorthernWidget/github/NW-Status/studies/margay-v4-checks/2-spice/zx_ngspice.lib
+.include /tmp/claude-1000/-home-awickert-Dropbox-NorthernWidget-github/cf0342fa-36e3-4818-be1e-2b4b31cc1756/scratchpad/v4-checks/models/lm66100/LM66100_PSPICE_TRANS/LM66100_TRANS.lib
+.include /tmp/claude-1000/-home-awickert-Dropbox-NorthernWidget-github/cf0342fa-36e3-4818-be1e-2b4b31cc1756/scratchpad/v4-checks/models/tps7a0533/TPS7A0533P_TRANS_patched.lib
+.include /tmp/claude-1000/-home-awickert-Dropbox-NorthernWidget-github/cf0342fa-36e3-4818-be1e-2b4b31cc1756/scratchpad/v4-checks/models/tps22917/TPS22917_TRANS_patched.lib
+
+VIN in 0 PWL(0 4.0 1m 4.0 11m 3.2)
+XU en 0 in out pad TPS7A0533P_TRANS
+VEN en 0 PWL(0 0 0.1m 0 0.101m 3.3)
+IL out 0 PWL(0 0 0.9m 0 0.91m 0.2)
+CO out 0 4.7u
+
+.options method=gear reltol=1e-4 abstol=1e-12 vntol=1e-6 itl4=200
+.tran 1u 12m
+.control
+set wr_singlescale
+set wr_vecnames
+run
+
+wrdata /home/awickert/Dropbox/NorthernWidget/github/NW-Status/studies/margay-v4-checks/2-spice/out/c0_tps7a05_dropout.dat v(out) v(in)
+.endc
+.end
