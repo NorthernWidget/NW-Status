@@ -22,3 +22,8 @@ The KiCad board (`Project-Margay/Hardware/KiCAD/Margay.kicad_pcb`, Project-Marga
 `NW-Status/studies/okapi-hardware-audit/sources/2026-11-11-eagle-conversion-losses/run.sh <workspace> <scratch>` re-runs the Gerber, drill, pad and outline comparison for both boards. Placement: `Project-Okapi/Production/tools/okapi_pos.py` run on the Margay board, against `CAMOutputs/Assembly/PnP_Margay_{front,back}.txt`, with KiCad minus Eagle (123.4286, -120.2056) mm.
 
 One fault of the audit script, not of the board: `inventory.py` names each Eagle package by the footprint of its first KiCad instance, so after C12 became 0603 the thirteen 0402 capacitors are reported as differing from the 0603 footprint. They match their own.
+
+## Decided (Andy, 2026-12-10)
+
+- **Vias stay covered by solder mask.** Both boards already set `(tenting (front yes) (back yes))`, so the files do not change. The covered via guards against solder bridges and corrosion on a board that goes to the field. A1 of the 2026-11-11 audit is closed this way.
+- **J1 needs no rotation.** The library footprint `SD_WURTH_WR-CRD` is drawn as Würth's recommended land pattern for the 693063010911 (datasheet in `okapi-hardware-audit/sources/2026-11-11-wurth-693063010911-datasheet.pdf`, page 1): contacts in a row along the top, pin 9 at the right end and pins 8 and 7 at the left, the card opening at the bottom. Flipped to the back, it reads 0 in KiCad (`kicad-cli pcb export pos --side back` writes 0.000000) and MR180 in Eagle: the same part in the same place. Eagle's mirror is about the vertical axis and its R180 then turns it, which together is KiCad's flip about the horizontal axis. A Margay production script writes KiCad's number and says so in its header.
