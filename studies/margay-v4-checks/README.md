@@ -1,6 +1,6 @@
 # Margay v4: what can be checked without a board (2026-12-10)
 
-Status: SPICE sweeps still running; everything else COMPLETE.
+Status: COMPLETE. Not simulated: USB attach with no battery fitted (the model would not settle), so the decision note's 5.5 mA into 240 uF at plug-in is still a hand calculation.
 
 Andy: boards are costly in time and money, so check as much as possible before a v4.0.0-beta board. Seven agents did five checks against the KiCad design at Project-Margay 74eb104; the coordinator verified the load-bearing claims of each report against the netlist, the board or the datasheet (named in each report's commit message). The frame they worked from is `BRIEF.md`.
 
@@ -18,7 +18,7 @@ Andy: boards are costly in time and money, so check as much as possible before a
 
 A fault here would make a bad v4 board, or a board that fails in the field, if nothing changes.
 
-1. **Battery insertion drives 5-26 A through U_B (LM66100) for 28-128 us**, against 2.5 A pulsed for the body diode (SLVSEZ8A §6.1, verified). New with v4: the 2 x 100 uF on VSYS charges through U_B, where v3.0's VBAT+ carried 1 uF. A fresh 5.4 V lithium pack with 1 uH of lead (about a meter of wire; the inductance is the agent's proposal) also rings VBAT+ to 5.737 V, above the 5.5 V recommended input and 0.26 V under the 6 V absolute maximum (SLVSEZ8A §6.1, §6.3, verified), at 18.7 A peak (coordinator's rerun of `c4_coldstart_5.4_r0.1_l1u_70u_u7ti_lmbeh`). (2)
+1. **Battery insertion drives 4.76-29.44 A through U_B (LM66100), above 2.5 A for 28-171 us, at all 24 points of the grid** (pack 4.8 and 5.4 V, 0.1-0.75 ohm, 0 or 1 uH, 70 or 200 uF on VSYS; `2-spice/out/c4_coldstart.csv`, `2-spice/plots/`), against 2.5 A pulsed for the body diode (SLVSEZ8A §6.1, verified). New with v4: the 2 x 100 uF on VSYS charges through U_B, where v3.0's VBAT+ carried 1 uF. A fresh 5.4 V lithium pack with 1 uH of lead (about a meter of wire; the inductance is the agent's proposal) also rings VBAT+ to 5.737 V, above the 5.5 V recommended input and 0.26 V under the 6 V absolute maximum (SLVSEZ8A §6.1, §6.3, verified), at 18.7 A peak (coordinator's rerun of `c4_coldstart_5.4_r0.1_l1u_70u_u7ti_lmbeh`). (2)
 2. **USB plug-in sags VSYS** to 3.208 V for 5.9 ms at 210 mA with a 3.8 V pack, U_A chattering about 7 ms, because the TPS22917 soft-start ramps USB slowly past the pack. At 210 mA a pack and USB up to 0.3 V apart oscillate (4.70 V pack against 5.00 V USB: 1287 toggles, still switching at the end of the run), with VSYS held at 4.33-4.36 V; at 30 mA nothing oscillates. Fresh alkalines against an ordinary USB port land in this band. From a behavioral LM66100; TI's model would not converge at this point. (2)
 3. **The DS3231M's VCC falls too fast at every sleep:** U7 (TPS7A0533P, verified) discharges 4.8 uF through 120 ohm, 2.70 to 2.45 V in 56 us (recomputed) against 300 us minimum (19-5312 Rev 5 p3). No issue fixes it. (3a)
 4. **D4 can charge the CR1220** in today's KiCad schematic: anode on 3V3, cathode on BT1+ with nothing in series (verified; D4 added b82f7d8). #70's series diode and 1 kOhm must land with it. (3a)
@@ -44,7 +44,6 @@ A fault here would make a bad v4 board, or a board that fails in the field, if n
 - USB unplug with a pack fitted: 30-37 us gap, 9-150 mV droop, no back-current. (2)
 - #71's enable RC with #73's pull-down: EN falls in 1.8-2.1 ms against 100 us. (2, 3a)
 - #70's 100 uF at the clock's VBAT: D4 peaks at 185 mA within its ratings. (2)
-- Not simulated: USB attach with no battery fitted (the model would not settle with either regulator model), so the decision note's 5.5 mA into 240 uF at plug-in is still a hand calculation. (2)
 - The TPD4E1U06 on every signal line: leakage, capacitance, working voltage and cold limit. (3b)
 - The production pipeline against the 2023 package: nine Gerber layers one for one, drill and placement differences all traced to commits. (5)
 
