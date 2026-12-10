@@ -30,7 +30,7 @@ A fault here would make a bad v4 board, or a board that fails in the field, if n
 10. **Library gaps before layout:** no symbol for the LM66100, TPD4E1U06, TVS0500 or TS5A23157 (verified); the TVS0500's center pad must be a GND pin; no courtyard on any new footprint (verified) and on most existing ones; the 100 uF 1206 has no ceramic land (Okapi's C43 is on `C1206_TANT`, verified). (1a, 1b)
 11. **The board lags the schematic in three places, all Andy's v3.1 layout:** C15 on an 0805 land for an 0603 part (verified), C5 on VUSB (#67), WD_WAKE unrouted (#61). (1a)
 12. **J2 and J3 name Phoenix MPNs with On Shore's maker and Digi-Key numbers** (verified), and the 1.1 mm hole fits Phoenix only. (5, 1a, 3b)
-13. **The Vs output at 500 mA fails from a 3.8-4.0 V pack** through 0.75 ohm of pack resistance, handover or not. (2)
+13. **The Vs output at 500 mA (710 mA total) fails from a 3.8-4.0 V pack** through 0.75 ohm of pack resistance, handover or not: VSYS ends at 3.213 and 3.407 V against the 3.512 V floor. At USB unplug, 100 uF effective on VSYS carries it from 4.2 V and up (minimum 3.603 V at 4.2 V, 3.905 V at 4.5 V); 47 and 70 uF do not. Every 30 mA and 210 mA unplug point passes (36-point grid, `2-spice/out/c1_unplug.csv`). (2)
 14. **Pulling the pack while awake under load** breaks the TPS7A05's 10 ms ramp-down rule below 15 C and puts EN above VIN; asleep it passes. A bench item. (2)
 15. **#59 makes the crystal's load mismatch worse:** the ECS-80-12 asks 12 pF and C2/C3 are 12 pF (verified), giving 6 pF plus stray. 15-18 pF proposed. (3b)
 16. **#61's interval bound leaves out the TPL5010's drift:** 571-638 s at 57.6 kOhm, so firmware's longest blocking task should be about 571 s; PA7's pull-up must stay off against the push-pull WAKE. (3a, 4)
